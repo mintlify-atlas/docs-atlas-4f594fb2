@@ -1,0 +1,220 @@
+---
+title: "Build Pacto on macOS"
+sidebarTitle: "macOS"
+description: "Install Xcode tools, Homebrew packages, Rust, Node.js 20, and pnpm on macOS to build and run the Pacto desktop app."
+---
+
+This guide walks you through everything needed to build and run Pacto from source on macOS. You will install Xcode Command Line Tools, required Homebrew packages, configure environment variables for `bindgen` and OpenSSL, install the Rust toolchain, Node.js, and pnpm — then install dependencies and launch the app.
+
+<Note>
+  WebKit is provided by macOS itself, so no `webkit2gtk` package is required. Whisper acceleration uses Metal on macOS, so no Vulkan package is needed either.
+</Note>
+
+<Steps>
+  <Step title="Install system dependencies">
+    Install the Xcode Command Line Tools (Apple's compiler and linker toolchain):
+
+    ```bash
+    xcode-select --install
+    ```
+
+    If Homebrew is not already installed, install it now:
+
+    ```bash
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    ```
+
+    Install the packages required by Tauri and native Rust crates:
+
+    ```bash
+    brew update
+    brew install cmake llvm pkg-config openssl@3 git wget
+    ```
+
+    | Package / Tool | Purpose |
+    |---|---|
+    | Xcode Command Line Tools | Apple compiler and linker toolchain required for native builds |
+    | Homebrew | Package manager used to install macOS dependencies |
+    | `cmake` | Build system required by native Rust dependencies (e.g. `whisper-rs-sys`) |
+    | `llvm` | Provides `clang` and `libclang` needed by `bindgen` |
+    | `pkg-config` | Helper tool for finding and linking native libraries |
+    | `openssl@3` | OpenSSL headers/libraries for crates that need SSL development files |
+    | `git` / `wget` | Source control and download utilities |
+  </Step>
+
+  <Step title="Set environment variables for clang/bindgen and OpenSSL">
+    Homebrew installs `llvm` and `openssl@3` into non-standard paths that the compiler and `pkg-config` do not find automatically. Add these exports to your shell profile:
+
+    ```bash
+    echo 'export PATH="$(brew --prefix llvm)/bin:$PATH"' >> ~/.zshrc
+    echo 'export LIBCLANG_PATH="$(brew --prefix llvm)/lib"' >> ~/.zshrc
+    echo 'export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig:$PKG_CONFIG_PATH"' >> ~/.zshrc
+    source ~/.zshrc
+    ```
+
+    <Tip>
+      If you use `bash` instead of `zsh`, replace `~/.zshrc` with `~/.bash_profile` (or `~/.bashrc`) in every command above.
+    </Tip>
+  </Step>
+
+  <Step title="Install Rust">
+    Install Rust using rustup, the official Rust toolchain installer:
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+
+    When prompted, select the **default installation** (option 1).
+
+    After installation, load Rust into your current shell session:
+
+    ```bash
+    source "$HOME/.cargo/env"
+    ```
+
+    Verify the installation:
+
+    ```bash
+    rustc --version
+    cargo --version
+    ```
+  </Step>
+
+  <Step title="Install Node.js">
+    Install Node.js v18 or later (v20 recommended).
+
+    **Option A — Homebrew:**
+
+    ```bash
+    brew install node@20
+    ```
+
+    **Option B — nvm (recommended for development):**
+
+    ```bash
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+    source ~/.zshrc
+    nvm install 20
+    nvm use 20
+    ```
+
+    Verify the installation:
+
+    ```bash
+    node --version
+    ```
+  </Step>
+
+  <Step title="Enable pnpm via Corepack">
+    Activate pnpm using Corepack, which ships with Node.js:
+
+    ```bash
+    corepack enable
+    corepack prepare pnpm@latest --activate
+    pnpm --version
+    ```
+  </Step>
+
+  <Step title="Install Node dependencies">
+    From the root of the cloned repository, install all workspace dependencies:
+
+    ```bash
+    pnpm install
+    ```
+  </Step>
+
+  <Step title="Set up environment and run the app">
+    Copy the example environment file:
+
+    ```bash
+    cp .env.example .env
+    # Optional: set ALCHEMY_RPC_KEY=<your_key> inside .env
+    ```
+
+    Run the full desktop app (frontend + Rust backend):
+
+    ```bash
+    pnpm run tauri:dev
+    ```
+
+    Or run only the frontend in the browser (no Rust backend required):
+
+    ```bash
+    pnpm dev
+    ```
+
+    <Note>
+      The first `pnpm run tauri:dev` can take **several minutes** because Cargo downloads and compiles all Rust dependencies. Subsequent builds are much faster.
+    </Note>
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<Accordion title="Xcode Command Line Tools not found — `linker 'cc' not found`">
+  **Error:**
+  ```
+  error: linker `cc` not found
+  ```
+
+  **Solution:** Install Xcode Command Line Tools:
+
+  ```bash
+  xcode-select --install
+  ```
+</Accordion>
+
+<Accordion title="bindgen / libclang / cmake errors — `failed to run custom build command`">
+  **Error:**
+  ```
+  error: failed to run custom build command for `...`
+  ```
+
+  **Solution:** Ensure native build tools are installed and that `LIBCLANG_PATH` and `PATH` are exported correctly:
+
+  ```bash
+  brew install cmake llvm
+  echo 'export PATH="$(brew --prefix llvm)/bin:$PATH"' >> ~/.zshrc
+  echo 'export LIBCLANG_PATH="$(brew --prefix llvm)/lib"' >> ~/.zshrc
+  source ~/.zshrc
+  ```
+</Accordion>
+
+<Accordion title="OpenSSL errors — `failed to run custom build command for 'openssl-sys'`">
+  **Error:**
+  ```
+  error: failed to run custom build command for `openssl-sys`
+  ```
+
+  **Solution:** Install OpenSSL and expose it to `pkg-config`:
+
+  ```bash
+  brew install openssl@3 pkg-config
+  echo 'export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig:$PKG_CONFIG_PATH"' >> ~/.zshrc
+  source ~/.zshrc
+  ```
+</Accordion>
+
+<Accordion title="Rust not found after installation">
+  **Solution:** Source the Cargo environment in your current shell:
+
+  ```bash
+  source "$HOME/.cargo/env"
+  ```
+
+  To make this permanent, add it to your shell profile:
+
+  ```bash
+  echo 'source "$HOME/.cargo/env"' >> ~/.zshrc
+  source ~/.zshrc
+  ```
+</Accordion>
+
+<Accordion title="Permission denied during pnpm install">
+  **Solution:** Configure pnpm to operate in user space, then reload your shell:
+
+  ```bash
+  pnpm setup
+  source ~/.zshrc
+  ```
+</Accordion>

@@ -1,0 +1,220 @@
+---
+title: "Build Pacto on Ubuntu Linux"
+sidebarTitle: "Ubuntu"
+description: "Install system libraries, Rust, Node.js 20, and pnpm on Ubuntu to build and run the Pacto desktop app from source."
+---
+
+This guide walks you through everything needed to build and run Pacto from source on Ubuntu Linux. You will install the required system packages, the Rust toolchain, Node.js, and pnpm — then clone the repo, install dependencies, and launch the app.
+
+<Steps>
+  <Step title="Install system packages">
+    Update your package index and install the libraries Tauri and native Rust crates depend on:
+
+    ```bash
+    sudo apt update
+    sudo apt install -y \
+      build-essential \
+      cmake \
+      clang \
+      libclang-dev \
+      curl \
+      wget \
+      file \
+      git \
+      pkg-config \
+      libvulkan-dev \
+      libwebkit2gtk-4.1-dev \
+      libxdo-dev \
+      libssl-dev \
+      libayatana-appindicator3-dev \
+      librsvg2-dev \
+      libasound2-dev
+    ```
+
+    | Package | Purpose |
+    |---|---|
+    | `build-essential` | C/C++ compiler and build tools (`gcc`, `g++`, `make`) |
+    | `cmake` | Build system required by native Rust dependencies (e.g. `whisper-rs-sys`) |
+    | `clang` / `libclang-dev` | Required by `bindgen` to generate Rust FFI bindings during build |
+    | `curl` / `wget` | Network utilities for downloading |
+    | `git` | Version control for cloning the repository |
+    | `pkg-config` | Helper tool for compiling libraries |
+    | `libvulkan-dev` | Vulkan headers/libraries used by Whisper acceleration on Linux |
+    | `libwebkit2gtk-4.1-dev` | WebKit rendering engine for the Tauri UI |
+    | `libxdo-dev` | X11 input simulation library |
+    | `libssl-dev` | OpenSSL development headers |
+    | `libayatana-appindicator3-dev` | System tray integration |
+    | `librsvg2-dev` | SVG rendering library |
+    | `libasound2-dev` | ALSA audio library for sound support |
+  </Step>
+
+  <Step title="Install Rust">
+    Install Rust using rustup, the official Rust toolchain installer:
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+
+    When prompted, select the **default installation** (option 1).
+
+    After installation, load Rust into your current shell session:
+
+    ```bash
+    source "$HOME/.cargo/env"
+    ```
+
+    Verify the installation:
+
+    ```bash
+    rustc --version
+    cargo --version
+    ```
+  </Step>
+
+  <Step title="Install Node.js">
+    Install Node.js v18 or later (v20 recommended).
+
+    **Option A — NodeSource (quick):**
+
+    ```bash
+    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+    sudo apt install -y nodejs
+    ```
+
+    **Option B — nvm (recommended for development):**
+
+    ```bash
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+    source ~/.bashrc
+    nvm install 20
+    nvm use 20
+    ```
+
+    Verify the installation:
+
+    ```bash
+    node --version
+    ```
+  </Step>
+
+  <Step title="Enable pnpm via Corepack">
+    Activate pnpm using Corepack, which ships with Node.js:
+
+    ```bash
+    corepack enable
+    corepack prepare pnpm@latest --activate
+    pnpm --version
+    ```
+  </Step>
+
+  <Step title="Install Node dependencies">
+    From the root of the cloned repository, install all workspace dependencies:
+
+    ```bash
+    pnpm install
+    ```
+  </Step>
+
+  <Step title="Set up environment and run the app">
+    Copy the example environment file:
+
+    ```bash
+    cp .env.example .env
+    # Optional: set ALCHEMY_RPC_KEY=<your_key> inside .env
+    ```
+
+    Run the full desktop app (frontend + Rust backend):
+
+    ```bash
+    pnpm tauri:dev
+    ```
+
+    Or run only the frontend in the browser (no Rust backend required):
+
+    ```bash
+    pnpm dev
+    ```
+
+    <Note>
+      The first `pnpm tauri:dev` can take **several minutes** because Cargo downloads and compiles all Rust dependencies. Subsequent builds are much faster.
+    </Note>
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<Accordion title="WebKit not found — `could not find system library 'webkit2gtk-4.1'`">
+  **Error:**
+  ```
+  error: could not find system library 'webkit2gtk-4.1'
+  ```
+
+  **Solution:** Install the WebKit development package:
+
+  ```bash
+  sudo apt install libwebkit2gtk-4.1-dev
+  ```
+</Accordion>
+
+<Accordion title="OpenSSL errors — `failed to run custom build command for 'openssl-sys'`">
+  **Error:**
+  ```
+  error: failed to run custom build command for `openssl-sys`
+  ```
+
+  **Solution:** Install OpenSSL development headers and `pkg-config`:
+
+  ```bash
+  sudo apt install libssl-dev pkg-config
+  ```
+</Accordion>
+
+<Accordion title="bindgen / libclang / cmake errors — `failed to run custom build command`">
+  **Error:**
+  ```
+  error: failed to run custom build command for `...`
+  ```
+
+  **Solution:** Install the native build tooling used by some Rust crates:
+
+  ```bash
+  sudo apt install cmake clang libclang-dev
+  ```
+</Accordion>
+
+<Accordion title="Vulkan errors on Linux (Whisper) — `failed to compile with Vulkan support`">
+  **Error:**
+  ```
+  error: failed to compile with Vulkan support
+  ```
+
+  **Solution:** Install the Vulkan development libraries:
+
+  ```bash
+  sudo apt install libvulkan-dev
+  ```
+</Accordion>
+
+<Accordion title="Rust not found after installation">
+  **Solution:** Source the Cargo environment in your current shell:
+
+  ```bash
+  source "$HOME/.cargo/env"
+  ```
+
+  To make this permanent, add it to your shell profile:
+
+  ```bash
+  echo 'source "$HOME/.cargo/env"' >> ~/.bashrc
+  source ~/.bashrc
+  ```
+</Accordion>
+
+<Accordion title="Permission denied during pnpm install">
+  **Solution:** Configure pnpm to operate in user space, then reload your shell:
+
+  ```bash
+  pnpm setup
+  source ~/.bashrc
+  ```
+</Accordion>

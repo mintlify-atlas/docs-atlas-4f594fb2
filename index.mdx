@@ -1,20 +1,77 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Pacto: Private, Governable Community Platform"
+sidebarTitle: "Home"
+description: "Pacto fuses end-to-end encrypted messaging over Nostr with embedded EVM wallets and on-chain governance in a single censorship-resistant desktop app."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+Pacto is a Tauri v2 desktop application that brings together private messaging, decentralized group coordination, and on-chain governance without KYC or centralized infrastructure. Encrypted communications run over [Nostr](https://nostr.com/) via NIP-59 Gift Wraps and MLS group channels; governance and treasury operations execute on EVM-compatible blockchains through an embedded wallet derived from the same BIP-39 seed as your Nostr identity.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Understand what Pacto is, who it's for, and how all the pieces fit together.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Clone the repo, install prerequisites, and run the app in minutes.
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture/overview">
+    Explore the Tauri bridge, Rust backend, Svelte frontend, and data flow diagrams.
+  </Card>
+  <Card title="Reference" icon="code" href="/reference/commands-messaging">
+    Browse all Tauri commands, wire-format schemas, and configuration options.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## Core feature areas
+
+<CardGroup cols={3}>
+  <Card title="Direct Messages" icon="message" href="/messaging/direct-messages">
+    E2EE DMs via NIP-17/NIP-59 Gift Wraps with metadata protection.
+  </Card>
+  <Card title="Squads & Channels" icon="users" href="/messaging/squads-and-channels">
+    Private MLS-backed group hubs with Discord-style channels.
+  </Card>
+  <Card title="Commons Discovery" icon="compass" href="/messaging/commons-discovery">
+    Public broadcast feed for squads and users — no account required to browse.
+  </Card>
+  <Card title="Embedded Wallet" icon="wallet" href="/wallet/overview">
+    BIP-44 EVM wallet derived from your Nostr seed. No separate setup required.
+  </Card>
+  <Card title="On-Chain Governance" icon="landmark" href="/wallet/governance">
+    Gnosis Safe treasury, Hats-based roles, and modular voting via pacto-gov.
+  </Card>
+  <Card title="Key Derivation" icon="key" href="/wallet/key-derivation">
+    How one BIP-39 mnemonic backs both your Nostr keypair and EVM accounts.
+  </Card>
+</CardGroup>
+
+## Getting started
+
+<Steps>
+  <Step title="Install prerequisites">
+    Set up Rust, Node.js 20, and pnpm on [Ubuntu](/build/ubuntu), [macOS](/build/macos), or [Windows](/build/windows). The build guide for your platform lists every required system library.
+  </Step>
+  <Step title="Clone and install">
+    ```bash
+    git clone https://github.com/covenant-gov/pacto-app.git
+    cd pacto-app
+    pnpm install
+    ```
+  </Step>
+  <Step title="Configure environment">
+    Copy `.env.example` to `.env` and optionally add an Alchemy RPC key for production-quality chain access.
+    ```bash
+    cp .env.example .env
+    # Optional: set ALCHEMY_RPC_KEY=<your_key>
+    ```
+  </Step>
+  <Step title="Run the app">
+    ```bash
+    pnpm tauri:dev
+    ```
+    The first run compiles all Rust dependencies — this takes several minutes. Subsequent runs are faster.
+  </Step>
+</Steps>
+
+<Note>
+  Pacto is pre-alpha (Greenfield posture). No public release has shipped yet. Breaking changes are preferred over compatibility shims. See [STRATEGY.md](https://github.com/covenant-gov/pacto-app/blob/main/STRATEGY.md) for product context.
+</Note>

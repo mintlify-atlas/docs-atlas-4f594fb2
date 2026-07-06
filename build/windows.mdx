@@ -1,0 +1,197 @@
+---
+title: "Build Pacto on Windows"
+sidebarTitle: "Windows"
+description: "Set up Visual Studio Build Tools, Rust, Node.js, and pnpm on Windows to build and run the Pacto Tauri desktop app from source."
+---
+
+This guide walks you through everything needed to build and run Pacto from source on Windows. You will install Visual Studio Build Tools, CMake, LLVM, the WebView2 runtime, the Rust toolchain, Node.js, and pnpm — then install dependencies and launch the app. All commands are written for **PowerShell**.
+
+<Note>
+  Run PowerShell **as Administrator** for the system-level installation steps. Once Rust, Node.js, and pnpm are installed you can continue in a regular terminal.
+</Note>
+
+<Steps>
+  <Step title="Install system dependencies">
+    Open **PowerShell as Administrator** and install the required tools using `winget`:
+
+    ```powershell
+    winget install --id Git.Git -e
+    winget install --id Kitware.CMake -e
+    winget install --id LLVM.LLVM -e
+    winget install --id Microsoft.EdgeWebView2Runtime -e
+    ```
+
+    Install **Visual Studio 2022 Build Tools** with the C++ workload:
+
+    ```powershell
+    winget install --id Microsoft.VisualStudio.2022.BuildTools -e
+    ```
+
+    When the Visual Studio Installer opens, select:
+    - **Desktop development with C++**
+    - MSVC compiler/linker toolchain
+    - Windows 10/11 SDK
+
+    After LLVM is installed, set the `LIBCLANG_PATH` environment variable so that `bindgen` can find `libclang` (restart your terminal after this):
+
+    ```powershell
+    setx LIBCLANG_PATH "C:\Program Files\LLVM\bin"
+    ```
+
+    | Package / Tool | Purpose |
+    |---|---|
+    | Visual Studio Build Tools (C++) | Provides the MSVC compiler and linker required by Rust on Windows |
+    | WebView2 Runtime | Required by Tauri to render the application UI |
+    | `CMake` | Build system required by native Rust dependencies (e.g. `whisper-rs-sys`) |
+    | `LLVM` (`clang` / `libclang`) | Required by `bindgen` to generate Rust FFI bindings |
+    | `Git` | Version control for cloning and updating repositories |
+
+    <Note>
+      Whisper acceleration uses **Vulkan** on Windows. If you encounter Vulkan build errors, install the [LunarG Vulkan SDK](https://www.lunarg.com/vulkan-sdk/) and restart your terminal.
+    </Note>
+  </Step>
+
+  <Step title="Install Rust">
+    Install rustup using `winget`:
+
+    ```powershell
+    winget install --id Rustlang.Rustup -e
+    ```
+
+    Close and reopen PowerShell, then verify the installation:
+
+    ```powershell
+    rustc --version
+    cargo --version
+    ```
+  </Step>
+
+  <Step title="Install Node.js">
+    Install Node.js v18 or later (v20 recommended).
+
+    **Option A — nvm-windows (recommended for development):**
+
+    ```powershell
+    winget install --id CoreyButler.NVMforWindows -e
+    nvm install 20
+    nvm use 20
+    ```
+
+    **Option B — official Node.js installer:**
+
+    ```powershell
+    winget install --id OpenJS.NodeJS.LTS -e
+    ```
+
+    Verify the installation:
+
+    ```powershell
+    node --version
+    ```
+  </Step>
+
+  <Step title="Enable pnpm via Corepack">
+    Activate pnpm using Corepack, which ships with Node.js:
+
+    ```powershell
+    corepack enable
+    corepack prepare pnpm@latest --activate
+    pnpm --version
+    ```
+  </Step>
+
+  <Step title="Install Node dependencies">
+    From the root of the cloned repository, install all workspace dependencies:
+
+    ```powershell
+    pnpm install
+    ```
+  </Step>
+
+  <Step title="Set up environment and run the app">
+    Copy the example environment file:
+
+    ```powershell
+    Copy-Item .env.example .env
+    # Optional: open .env and set ALCHEMY_RPC_KEY=<your_key>
+    ```
+
+    Run the full desktop app (frontend + Rust backend):
+
+    ```powershell
+    pnpm run tauri:dev
+    ```
+
+    Or run only the frontend in the browser (no Rust backend required):
+
+    ```powershell
+    pnpm dev
+    ```
+
+    <Note>
+      The first `pnpm run tauri:dev` can take **several minutes** because Cargo downloads and compiles all Rust dependencies. Subsequent builds are much faster.
+    </Note>
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<Accordion title="MSVC linker not found — `linker 'link.exe' not found`">
+  **Error:**
+  ```
+  error: linker `link.exe` not found
+  ```
+
+  **Solution:** Install Visual Studio Build Tools with the **Desktop development with C++** workload, then reopen your terminal. If the issue persists, launch the **x64 Native Tools Command Prompt for VS 2022** to ensure the MSVC environment is on your `PATH`.
+</Accordion>
+
+<Accordion title="WebView2 runtime missing">
+  **Error:**
+  ```
+  WebView2 runtime not found
+  ```
+
+  **Solution:** Install the WebView2 Runtime (it is usually pre-installed on Windows 10 and 11, but may be missing on older builds or server editions):
+
+  ```powershell
+  winget install --id Microsoft.EdgeWebView2Runtime -e
+  ```
+</Accordion>
+
+<Accordion title="bindgen / libclang / cmake errors — `failed to run custom build command`">
+  **Error:**
+  ```
+  error: failed to run custom build command for `...`
+  ```
+
+  **Solution:** Install CMake and LLVM, then set `LIBCLANG_PATH` and restart PowerShell:
+
+  ```powershell
+  winget install --id Kitware.CMake -e
+  winget install --id LLVM.LLVM -e
+  setx LIBCLANG_PATH "C:\Program Files\LLVM\bin"
+  ```
+
+  Close and reopen PowerShell after setting the environment variable.
+</Accordion>
+
+<Accordion title="Vulkan errors on Windows (Whisper) — `failed to compile with Vulkan support`">
+  **Error:**
+  ```
+  error: failed to compile with Vulkan support
+  ```
+
+  **Solution:** Download and install the [LunarG Vulkan SDK](https://www.lunarg.com/vulkan-sdk/), then restart your terminal and rebuild.
+</Accordion>
+
+<Accordion title="Rust not found after installation">
+  **Solution:** Close and reopen your terminal so that the updated `PATH` takes effect. If the issue persists, confirm that `%USERPROFILE%\.cargo\bin` is present in your user or system `PATH`.
+</Accordion>
+
+<Accordion title="Permission denied during pnpm install">
+  **Solution:** Configure pnpm to operate in user space, then reopen your terminal:
+
+  ```powershell
+  pnpm setup
+  ```
+</Accordion>

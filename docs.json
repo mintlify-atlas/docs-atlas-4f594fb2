@@ -1,72 +1,102 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Pacto",
+  "theme": "luma",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
-  },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "primary": "#6B46C1",
+    "light": "#EDE9FE",
+    "dark": "#2D1B69"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "type": "github",
+      "href": "https://github.com/covenant-gov/pacto-app"
     }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/covenant-gov/pacto-app"
     }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "concepts"
+            ]
+          },
+          {
+            "group": "Building & Running",
+            "pages": [
+              "build/overview",
+              "build/ubuntu",
+              "build/macos",
+              "build/windows"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/nostr-transport",
+              "architecture/mls-engine",
+              "architecture/storage"
+            ]
+          },
+          {
+            "group": "Messaging",
+            "pages": [
+              "messaging/direct-messages",
+              "messaging/squads-and-channels",
+              "messaging/commons-discovery"
+            ]
+          },
+          {
+            "group": "Wallet & Governance",
+            "pages": [
+              "wallet/overview",
+              "wallet/key-derivation",
+              "wallet/transactions",
+              "wallet/governance",
+              "wallet/chain-config"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Tauri Commands",
+            "pages": [
+              "reference/commands-messaging",
+              "reference/commands-mls",
+              "reference/commands-wallet"
+            ]
+          },
+          {
+            "group": "Wire Formats",
+            "pages": [
+              "reference/nostr-kinds",
+              "reference/wallet-dm-schema",
+              "reference/commons-broadcast-schema"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "reference/environment-variables",
+              "reference/protocol-addresses"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

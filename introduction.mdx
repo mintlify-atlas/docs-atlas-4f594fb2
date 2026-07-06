@@ -1,0 +1,73 @@
+---
+title: "Pacto: Private, Censorship-Resistant Community Platform"
+sidebarTitle: "Introduction"
+description: "Pacto is a Tauri v2 desktop app combining NIP-59 encrypted messaging, MLS group channels, and embedded EVM wallets for private, governable communities."
+---
+
+Pacto is a private, censorship-resistant, and governable community organizing platform that requires no KYC. It fuses encrypted, metadata-protected messaging with embedded wallets and on-chain governance in a single desktop application — so that groups can organize, vote, and manage shared treasuries without trusting a centralized service or exposing their activity. Identity is entirely cryptographic: your Nostr public key (`npub`) is your account, derived from a BIP-39 mnemonic seed that simultaneously powers your embedded EVM wallet.
+
+<Warning>
+  Pacto is pre-alpha (Greenfield). No public alpha has shipped yet. APIs, data schemas, and on-chain contracts are subject to breaking changes without notice. Do not use in production or with funds you cannot afford to lose.
+</Warning>
+
+## The three pillars
+
+Pacto is built around three complementary layers that together close the gap between private coordination and enforceable collective action.
+
+### Nostr messaging — private direct messages
+
+Encrypted communications run over [Nostr](https://nostr.com/), a decentralized client-relay network that is computationally cheap (virtually free to use) and inherently censorship-resistant. Direct messages (DMs) follow [NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md) and [NIP-59](https://github.com/nostr-protocol/nips/blob/master/59.md) — every message is wrapped in a Gift Wrap (kind 1059) outer envelope that hides sender, recipient, and metadata from relays. Payload encryption uses [NIP-44](https://github.com/nostr-protocol/nips/blob/master/44.md) versioned encryption.
+
+### MLS group channels — private Squads and Networks
+
+Private group chat uses [Message Layer Security (MLS)](https://messaginglayersecurity.rocks/), the IETF standard for scalable, forward-secret group messaging. Each Squad (a private community hub) and each channel inside it is backed by a separate MLS group. MLS group invitations travel as kind 443 events inside Gift Wraps; encrypted group messages travel as kind 444 events. Squads can be organized into Networks — a "Squad of Squads" for cross-organizational coordination — while keeping membership private.
+
+### Embedded EVM wallet — on-chain governance and treasury
+
+Governance and financial operations run over EVM-compatible chains via an embedded wallet derived from the same BIP-39 seed as the Nostr identity. No wallet setup is required. Squad treasuries use Gnosis Safe multi-signature contracts; role management uses Hats Protocol; modular voting and decision rules use `pacto-gov`. All transaction signing happens in the Rust backend — the private key is never exposed to the frontend or the network.
+
+## Supported networks
+
+| Network | Type | Role in Pacto |
+|---------|------|---------------|
+| Ethereum | EVM | Governance, treasury, token operations |
+| Arbitrum | EVM L2 | Governance, treasury, token operations |
+| Optimism | EVM L2 | Governance, treasury, token operations |
+| Gnosis Chain | EVM | Governance, treasury (Safe native chain) |
+| Aztec | ZK / L2 | Zero-knowledge private voting and payments |
+
+## Core feature set
+
+| Feature | Description |
+|---------|-------------|
+| **DMs** | End-to-end encrypted direct messaging (NIP-17 / NIP-59 Gift Wrap) |
+| **Squads** | Private Discord/Slack-style community hubs with text channels, backed by MLS |
+| **Networks** | Inter-organizational hubs — a Squad of Squads — for cross-group coordination |
+| **Dashboard** | Web3-integrated widgets scoped to a Squad or Network |
+| **Modular Governance** | Pluggable voting and decision-making via `pacto-gov` proposals |
+| **Safe Wallet** | Gnosis Safe multi-sig for collective management of financial resources |
+
+## No-KYC identity model
+
+There are no usernames, email addresses, or phone numbers. Your identity is your Nostr keypair — an `npub` (public key) and an `nsec` (secret key, stored encrypted, never exposed to the frontend). The same BIP-39 mnemonic seed derives both your Nostr keypair and your embedded EVM addresses. Anyone can generate a keypair and start participating immediately.
+
+## Fork history
+
+Pacto is a fork of [Vector](https://vectorapp.io/), a private decentralized messenger built on Nostr. The Rust backend of Vector provided the NIP-17/NIP-59 E2EE messaging and MLS engine foundation. Where Vector targets Signal-style private messaging with mini-app support, Pacto extends the codebase toward Discord-inspired communities that are governable through embedded blockchain primitives — Safe wallets, `pacto-gov` proposals, and Hats-based role enforcement, all anchored to the same MLS squad identity.
+
+## Explore further
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Clone Pacto, install prerequisites, configure your environment, and run the desktop app locally in under 15 minutes.
+  </Card>
+  <Card title="Architecture Overview" icon="sitemap" href="/architecture/overview">
+    Deep-dive into the Tauri v2 layer model, data flows for messaging and EVM, and key directory layout.
+  </Card>
+  <Card title="Direct Messages" icon="envelope-open-text" href="/messaging/direct-messages">
+    How NIP-17 / NIP-59 Gift Wrap DMs are constructed, routed, stored, and surfaced in the UI.
+  </Card>
+  <Card title="Wallet Overview" icon="wallet" href="/wallet/overview">
+    HD key derivation, squad keys, read-plane vs. Rust-send, and how Safe treasury transactions are signed.
+  </Card>
+</CardGroup>

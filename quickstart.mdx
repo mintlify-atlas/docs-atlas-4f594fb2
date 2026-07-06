@@ -1,47 +1,172 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Pacto in Four Steps"
+sidebarTitle: "Quickstart"
+description: "Clone Pacto, install Rust and Node prerequisites, configure your environment, and launch the desktop app in under 15 minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks you through running Pacto on your local machine. By the end you will have the full Tauri v2 desktop app — SvelteKit frontend and Rust backend — running in development mode, connected to live Nostr relays and ready for local experimentation. The entire process takes under 15 minutes on a modern machine (excluding the one-time Cargo compilation step on first run).
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+
+  <Step title="Install prerequisites">
+    Pacto requires **Rust** (via `rustup`), **Node.js 20+**, and **pnpm**, plus a set of native system libraries consumed by Tauri and its Rust dependencies. Follow the guide for your operating system:
+
+    - [Ubuntu / Debian](/build/ubuntu)
+    - [macOS](/build/macos)
+    - [Windows](/build/windows)
+
+    At minimum you need:
+
+    | Tool | Minimum version | Install |
+    |------|-----------------|---------|
+    | Rust / Cargo | stable (latest) | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+    | Node.js | 20 LTS | NodeSource or `nvm install 20` |
+    | pnpm | latest | `corepack enable && corepack prepare pnpm@latest --activate` |
+
+    After installing Rust, source the cargo environment so the toolchain is on your `PATH`:
 
     ```bash
-    npm install your-package
+    source "$HOME/.cargo/env"
     ```
-  </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+    Verify everything is available:
 
     ```bash
-    your-cli init
+    rustc --version
+    cargo --version
+    node --version
+    pnpm --version
     ```
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Clone and install">
+    Clone the repository and install Node dependencies with pnpm:
 
     ```bash
-    your-cli start
+    git clone https://github.com/covenant-gov/pacto-app.git
+    cd pacto-app
+    pnpm install
     ```
+
+    pnpm reads `package.json` and installs the SvelteKit frontend dependencies and the Tauri CLI into `node_modules`. The Rust crate (`src-tauri/`) is compiled separately in the next steps — `pnpm install` does not trigger Cargo yet.
   </Step>
+
+  <Step title="Configure environment">
+    Copy the example environment file to create your local `.env`:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    The `.env.example` ships with all keys commented out:
+
+    ```bash
+    # ALCHEMY_RPC_KEY=
+    # POCKET_RPC_KEY=
+    # VITE_WALLET_RPC_DOCS_URL=
+    ```
+
+    <Tip>
+      Setting `ALCHEMY_RPC_KEY` to your [Alchemy](https://www.alchemy.com/) API key gives you reliable, rate-limit-free RPC access to Ethereum, Arbitrum, Optimism, and other supported networks. Without it, Pacto falls back to public RPC endpoints which are sufficient for development but less reliable under load.
+    </Tip>
+
+    Public RPC fallbacks are built in — **`ALCHEMY_RPC_KEY` is optional** for local development. You do not need an API key to run the app or explore the UI.
+  </Step>
+
+  <Step title="Run the desktop app">
+    Launch Pacto in Tauri development mode:
+
+    ```bash
+    pnpm tauri:dev
+    ```
+
+    Tauri compiles the Rust backend, bundles the SvelteKit frontend, and opens a native desktop window with hot-reload enabled. The Svelte UI reloads instantly on file changes; Rust changes trigger a Cargo recompile.
+
+    <Note>
+      The **first run** downloads and compiles all Rust dependencies from crates.io — this is normal and can take several minutes depending on your machine and network connection. Subsequent runs are much faster because Cargo caches compiled artifacts in `src-tauri/target/`.
+    </Note>
+  </Step>
+
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Frontend-only mode
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+If you are working on UI components or Svelte stores and do not need the Rust backend, you can run the SvelteKit dev server directly in a browser:
+
+```bash
+pnpm dev
+```
+
+This starts Vite's hot-module-replacement server (typically at `http://localhost:5173`) without invoking Cargo. Tauri `invoke` calls and backend events will not be available — commands that cross the Tauri bridge will no-op or throw — but all pure frontend work, layout, and store logic can be developed and previewed instantly.
+
+## Troubleshooting
+
+<AccordionGroup>
+
+  <Accordion title="WebKit not found (Linux)">
+    **Error:**
+    ```
+    error: could not find system library 'webkit2gtk-4.1'
+    ```
+
+    **Cause:** Tauri's Linux build requires the WebKit rendering engine development package, which is not installed by default on many distributions.
+
+    **Fix:**
+    ```bash
+    sudo apt install libwebkit2gtk-4.1-dev
+    ```
+  </Accordion>
+
+  <Accordion title="OpenSSL errors">
+    **Error:**
+    ```
+    error: failed to run custom build command for `openssl-sys`
+    ```
+
+    **Cause:** Several Rust crates link against OpenSSL at compile time and need the development headers (`libssl-dev`) and `pkg-config` to locate them.
+
+    **Fix:**
+    ```bash
+    sudo apt install libssl-dev pkg-config
+    ```
+  </Accordion>
+
+  <Accordion title="bindgen / libclang errors">
+    **Error:**
+    ```
+    error: failed to run custom build command for `...`
+    thread 'main' panicked at 'Unable to find libclang'
+    ```
+
+    **Cause:** Some Rust crates (including those generating FFI bindings at build time) depend on `cmake`, `clang`, and `libclang-dev` being available on the system.
+
+    **Fix:**
+    ```bash
+    sudo apt install cmake clang libclang-dev
+    ```
+  </Accordion>
+
+  <Accordion title="Rust not found after install">
+    **Error:**
+    ```
+    command not found: cargo
+    command not found: rustc
+    ```
+
+    **Cause:** `rustup` installs Rust into `~/.cargo/bin`, which is not automatically on `PATH` in the current shell session.
+
+    **Fix (current session):**
+    ```bash
+    source "$HOME/.cargo/env"
+    ```
+
+    **Fix (permanent — add to shell profile):**
+    ```bash
+    echo 'source "$HOME/.cargo/env"' >> ~/.bashrc
+    source ~/.bashrc
+    ```
+
+    On macOS with zsh, replace `~/.bashrc` with `~/.zshrc`.
+  </Accordion>
+
+</AccordionGroup>

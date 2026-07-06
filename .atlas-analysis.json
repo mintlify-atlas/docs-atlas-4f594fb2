@@ -1,0 +1,126 @@
+{
+  "projectType": "saas",
+  "projectName": "Pacto",
+  "projectDescription": "A private, censorship-resistant community platform combining Nostr-based encrypted messaging, MLS group channels, and embedded EVM wallets with on-chain governance — all in a single Tauri desktop app.",
+  "theme": "luma",
+  "primaryColor": "#6B46C1",
+  "lightColor": "#EDE9FE",
+  "darkColor": "#2D1B69",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "concepts"
+            ]
+          },
+          {
+            "group": "Building & Running",
+            "pages": [
+              "build/overview",
+              "build/ubuntu",
+              "build/macos",
+              "build/windows"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/nostr-transport",
+              "architecture/mls-engine",
+              "architecture/storage"
+            ]
+          },
+          {
+            "group": "Messaging",
+            "pages": [
+              "messaging/direct-messages",
+              "messaging/squads-and-channels",
+              "messaging/commons-discovery"
+            ]
+          },
+          {
+            "group": "Wallet & Governance",
+            "pages": [
+              "wallet/overview",
+              "wallet/key-derivation",
+              "wallet/transactions",
+              "wallet/governance",
+              "wallet/chain-config"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Tauri Commands",
+            "pages": [
+              "reference/commands-messaging",
+              "reference/commands-mls",
+              "reference/commands-wallet"
+            ]
+          },
+          {
+            "group": "Wire Formats",
+            "pages": [
+              "reference/nostr-kinds",
+              "reference/wallet-dm-schema",
+              "reference/commons-broadcast-schema"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "reference/environment-variables",
+              "reference/protocol-addresses"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "End-to-end encrypted direct messaging via NIP-17/NIP-59 Gift Wraps over Nostr",
+    "MLS-backed private group channels (Squads and Networks) with metadata protection",
+    "Embedded EVM wallet derived from the same BIP-39 seed as the Nostr identity",
+    "On-chain governance via pacto-gov contracts (Gnosis Safe, Hats Protocol, modular voting)",
+    "No-KYC, cryptographic identity — everything anchored to an npub/nsec keypair",
+    "Commons public discovery feed for squads and users with time-bounded broadcasts",
+    "Tauri v2 desktop app: SvelteKit frontend + Rust backend with per-account SQLite isolation",
+    "Squad treasury management with Safe multi-signature wallets and ERC-4337 gas sponsorship"
+  ],
+  "publicApiSurface": [
+    "invoke('message', { receiver, content, repliedTo }) — send DM or MLS group message",
+    "invoke('file_message', { receiver, ... }) — send file",
+    "invoke('create_account') — create new Nostr keypair account",
+    "invoke('list_pending_mls_welcomes') — list pending squad/group invites",
+    "invoke('accept_mls_welcome', { welcome_event_id_hex }) — accept MLS group invite",
+    "invoke('list_mls_groups') — list joined MLS groups",
+    "invoke('get_wallet_summary') — get wallet balances and state",
+    "invoke('wallet_build_and_send_transaction', { ... }) — sign and broadcast EVM transaction",
+    "invoke('wallet_wait_for_transaction', { txHash }) — poll for receipt confirmation",
+    "invoke('evm_send_advanced_contract_call', { ... }) — advanced contract call (advanced key only)",
+    "invoke('evm_send_squad_allowlisted_contract_call', { ... }) — allowlisted squad contract call",
+    "invoke('commons_publish_broadcast', { ... }) — publish Commons broadcast",
+    "invoke('commons_fetch_broadcasts') — fetch Commons feed",
+    "invoke('commons_cancel_broadcast', { ... }) — retract active broadcast",
+    "invoke('get_message_views') — get message history for a chat",
+    "invoke('fetch_messages') — sync Gift Wraps from relays",
+    "invoke('list_dashboard_polls') — list dashboard polls for a squad",
+    "Tauri event: message_new — new DM received (payload: { message, chat_id })",
+    "Tauri event: mls_message_new — new MLS group message (payload: { group_id, message })",
+    "Tauri event: mls_invite_received — new squad invite arrived",
+    "Tauri event: init_finished — account hydration complete",
+    "wallet_tx_request v1 JSON schema — DM payment request card",
+    "wallet_tx_announcement v1 JSON schema — DM confirmed transaction card",
+    "pacto.commons.broadcast.v1 JSON schema — Commons feed broadcast wire format"
+  ]
+}

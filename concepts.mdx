@@ -1,0 +1,159 @@
+---
+title: "Pacto Concepts: Shared Vocabulary for Developers"
+sidebarTitle: "Concepts"
+description: "Key terms used throughout Pacto — identity, messaging, governance, and architecture. Reference this glossary when reading source code or docs."
+---
+
+This page is the canonical vocabulary used across Pacto's source code, documentation, and the AI agent system. Terms are ordered from identity outward — starting with the cryptographic primitives that everything else is built on, moving through the messaging layer, then governance and finance, and finally the architectural conventions that appear throughout the codebase. When a term appears in source or docs without explanation, this is the reference to consult.
+
+<Note>
+  For how these concepts connect in running code, see [Architecture Overview](/architecture/overview), [Direct Messages](/messaging/direct-messages), and [Wallet Overview](/wallet/overview).
+</Note>
+
+## Identity
+
+<AccordionGroup>
+
+  <Accordion title="npub — Nostr public key">
+    Nostr public key. The user's human-readable identifier and the root of trust.
+  </Accordion>
+
+  <Accordion title="nsec — Nostr secret key">
+    Nostr secret key. Stored encrypted; never exposed to the frontend or network.
+  </Accordion>
+
+  <Accordion title="BIP-39 seed">
+    The same mnemonic seed that derives the Nostr keypair and the embedded EVM wallet. See `docs/wallet/HD_DERIVATION_V1.md`.
+  </Accordion>
+
+  <Accordion title="squad key">
+    A phrase-derived EVM account whose purpose is `squad`. Used for treasury, governance, and roster-bound actions.
+  </Accordion>
+
+  <Accordion title="advanced key">
+    A phrase-derived or imported EVM account whose purpose is `advanced`. Restricted to the Settings → Advanced contract-call panel.
+  </Accordion>
+
+</AccordionGroup>
+
+## Messaging
+
+<AccordionGroup>
+
+  <Accordion title="DM — direct message">
+    Direct message. End-to-end encrypted NIP-17/NIP-59 Gift Wrap (kind 1059) addressed to a peer's npub.
+  </Accordion>
+
+  <Accordion title="Rumor">
+    The inner, decrypted Nostr event after a Gift Wrap is opened. Kinds include 14 (text), 15 (file), 7 (reaction), 30078 (typing), and structured application rumors.
+  </Accordion>
+
+  <Accordion title="MLS — Messaging Layer Security">
+    Messaging Layer Security. The open protocol used for private group messaging; implemented via the `mdk` engine.
+  </Accordion>
+
+  <Accordion title="Squad">
+    A private community hub — a group of people sharing MLS channels and optionally a treasury. Stable id = announcements MLS group id.
+  </Accordion>
+
+  <Accordion title="Network">
+    An inter-organizational hub — a "Squad of Squads" — for cross-group coordination.
+  </Accordion>
+
+  <Accordion title="Squad-pair">
+    Partner coordination link between two anchor squads. Uses the same announcements-group-id rule as squads. See `docs/communities/DESIGN.md`.
+  </Accordion>
+
+  <Accordion title="Channel">
+    A chat stream inside a Squad or Network. Each channel is backed by an MLS group id.
+  </Accordion>
+
+  <Accordion title="Announcements">
+    The first channel of every squad/network. Its MLS group id is the parent's stable identifier.
+  </Accordion>
+
+  <Accordion title="Commons">
+    Public discovery feed for squads and time-bounded broadcasts; top-level navigation.
+  </Accordion>
+
+  <Accordion title="Gift Wrap">
+    NIP-59 outer envelope (kind 1059). Hides sender, recipient, and metadata from relays.
+  </Accordion>
+
+  <Accordion title="MlsWelcome / kind 443">
+    MLS group invitation payload delivered inside a Gift Wrap.
+  </Accordion>
+
+  <Accordion title="MlsGroupMessage / kind 444">
+    MLS-encrypted group traffic on the wire; `h` tag = wire group id.
+  </Accordion>
+
+</AccordionGroup>
+
+## Governance and Finance
+
+<AccordionGroup>
+
+  <Accordion title="pacto-gov">
+    Upstream governance contract library for modular voting and decision rules. See `docs/wallet/PACTO_GOV.md`.
+  </Accordion>
+
+  <Accordion title="pacto-squad-sponsor">
+    Upstream factory for deploying squad infrastructure (treasury, governance, hats). See `docs/wallet/PACTO_SQUAD_SPONSOR.md`.
+  </Accordion>
+
+  <Accordion title="Squad infra">
+    On-chain artifacts deployed for a squad: Safe treasury, governance module, and Hats tree. Persisted in SQLite (`squad_infra`).
+  </Accordion>
+
+  <Accordion title="Safe">
+    Gnosis Safe multi-signature contract used as the squad treasury.
+  </Accordion>
+
+  <Accordion title="Hats Protocol">
+    On-chain role management. Hats define roles that can be granted, revoked, and checked by contracts.
+  </Accordion>
+
+  <Accordion title="Proposal">
+    A pacto-gov governance action (spend, role change, etc.) voted on by squad members.
+  </Accordion>
+
+  <Accordion title="WalletBar">
+    The in-thread wallet UI for sending tokens, requesting payments, and announcing transactions.
+  </Accordion>
+
+</AccordionGroup>
+
+## Architecture
+
+<AccordionGroup>
+
+  <Accordion title="Tauri v2">
+    Desktop app framework: Svelte frontend in a webview, Rust backend.
+  </Accordion>
+
+  <Accordion title="invoke">
+    Frontend → backend typed RPC via `tauri-apps/api/core`.
+  </Accordion>
+
+  <Accordion title="emit">
+    Backend → frontend event pushed through `AppHandle::emit`.
+  </Accordion>
+
+  <Accordion title="per-account SQLite">
+    Two databases per npub: `vector.db` (app data) and `vector-mls.db` (engine state).
+  </Accordion>
+
+  <Accordion title="read-plane">
+    Frontend viem read-only chain access: balances, contract observation, receipt polling.
+  </Accordion>
+
+  <Accordion title="Rust send">
+    WalletBar and governance writes are signed and broadcast from the Rust backend using Alloy.
+  </Accordion>
+
+  <Accordion title="Greenfield">
+    Repo posture: no public alpha shipped yet; prefer breaking, minimal paths over compatibility shims.
+  </Accordion>
+
+</AccordionGroup>
