@@ -1,5 +1,5 @@
 ---
-title: "Environment Variables for Pacto Configuration"
+title: "Pacto Environment Variables Configuration Reference"
 sidebarTitle: "Environment Variables"
 description: "All environment variables used by Pacto: RPC provider keys, wallet docs URL, and local dev chain flags. Copy .env.example to get started."
 ---
@@ -49,7 +49,7 @@ The host-to-network mapping lives in `src/lib/wallet/rpc-providers.ts` (frontend
 The effective RPC URL list for a given chain is assembled in priority order:
 
 1. **Operator provider key** — if `ALCHEMY_RPC_KEY` is set, the Alchemy URL for that chain is placed first, followed by curated public fallbacks as a safety net.
-2. **User preferences** — personal RPC URLs configured in **Settings → EVM** are used when no operator key is set. These override the curated public defaults but never override a key supplied by the operator.
+2. **User preferences** — personal RPC URLs configured in **Settings → EVM** are always tier 2 in the resolution list. They override the curated public defaults but never override a key supplied by the operator. When an operator key is present, user preferences are effectively bypassed because the operator key (with curated fallbacks appended) already covers all chains.
 3. **Curated public defaults** — URLs from `rpc-catalog.ts` (frontend) and `wallet_chain_config.rs` (backend) are always appended as the final fallback tier.
 
 The frontend merge point is `getEffectiveRpcUrlsForChain(chainId)` in `src/lib/wallet/chains.ts`. The backend equivalent is in `wallet_rpc_providers.rs`.

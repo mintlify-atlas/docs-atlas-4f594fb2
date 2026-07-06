@@ -1,7 +1,7 @@
 ---
-title: "Nostr Transport Layer in Pacto"
+title: "Nostr Transport Layer: Kinds, Relays, and Sync in Pacto"
 sidebarTitle: "Nostr Transport"
-description: "How Pacto uses Nostr kinds 1059, 443, and 444 for DMs and MLS group messaging, including relay configuration and sync patterns."
+description: "How Pacto uses Nostr kinds 1059, 443, and 444 for DMs and MLS group messaging, including relay configuration, event routing, and sync patterns."
 ---
 
 Nostr in Pacto is a **transport layer, not a storage layer**. The protocol carries encrypted event envelopes between clients via relays; all decrypted content lands in per-account SQLite and is never stored in plaintext on a relay. Direct messages travel as NIP-59 Gift Wraps (kind 1059), giving them sealed-sender privacy. MLS group traffic uses its own wire kinds — kind 443 for welcome invites and kind 444 for group messages — while still leveraging the relay network for delivery.
@@ -78,6 +78,7 @@ The frontend does not interact with Nostr directly. It communicates with the Rus
 | `mls_message_new` | MLS group message decrypted and stored |
 | `mls_invite_received` | Kind 443 welcome unwrapped and processed |
 | `init_finished` | Backend init and initial sync complete |
+| `typing-update` | Typing indicator for a conversation (npub or group_id) |
 
 The central listener in `src/lib/app/tauri-subscriptions.ts` subscribes to all backend events and fans them out to the appropriate Svelte stores.
 

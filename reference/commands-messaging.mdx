@@ -1,7 +1,7 @@
 ---
 title: "Messaging Tauri Commands: DMs, Files, and Reactions"
 sidebarTitle: "Messaging Commands"
-description: "Reference for Pacto Tauri commands that send and receive direct messages, files, voice, reactions, and handle message history."
+description: "Reference for Pacto Tauri commands that send and receive direct messages, file attachments, voice memos, reactions, and load message history."
 ---
 
 Pacto's frontend communicates with the Rust backend exclusively through **Tauri commands** and **Tauri events**. A command is an async RPC call: the TypeScript frontend calls `invoke('command_name', { ...params })` and awaits a serialized result. Events flow in the opposite direction — the backend emits them and the frontend registers listeners with `listen`. All message-related functionality (direct messages, MLS group messages, files, voice memos, reactions, and history loading) flows through the commands and events documented on this page.

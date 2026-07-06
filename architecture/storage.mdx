@@ -1,7 +1,7 @@
 ---
-title: "Per-Account Storage Layout in Pacto"
+title: "Per-Account SQLite Storage Layout and Encryption in Pacto"
 sidebarTitle: "Storage"
-description: "Pacto's per-npub SQLite isolation: vector.db schema, MLS engine database, message encryption, and account logout behavior."
+description: "Pacto's per-npub SQLite isolation: vector.db schema, MLS engine database, message encryption with PIN-derived keys, and account logout behavior."
 ---
 
 Pacto stores all account data under a dedicated directory named after the account's full `npub1…` string, located inside the Tauri `app_data_dir`. This means every Nostr identity gets its own isolated filesystem subtree — the app database, the MLS engine database, and cached media are all scoped to one account and cannot bleed into another. Switching accounts points the runtime at a different directory; logout deletes only the current account's directory.

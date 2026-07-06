@@ -1,5 +1,5 @@
 ---
-title: "Commons: Public Squad and User Discovery in Pacto"
+title: "Commons Discovery: Public Squads and Users in Pacto"
 sidebarTitle: "Commons"
 description: "How Pacto's Commons feed works: time-bounded public broadcasts, tag-based discovery, squad join requests, and the Kind 30078 wire format."
 ---
@@ -21,7 +21,7 @@ Commons is the leftmost top-nav mode (**Commons | DMs | Squads**) — Pacto's pu
 | **User visibility** | No persistent visibility toggle. A user is discoverable only while an active broadcast exists. |
 | **New vs active** | A user's **first broadcast ever** is auto-classified as `new_user` and carries the reserved `#new` tag. Every subsequent broadcast is `active_user` with no `#new`. Cancelling the first broadcast does not reset this status. Newly created public squads always broadcast `#new` at creation. The `#new` tag cannot be self-selected. |
 | **Cooldown** | One active broadcast per **(author npub, subject)**. The UI blocks re-publishing until `expiresAt`. |
-| **Cancel** | The author can retract an active broadcast. A replacement event with `cancelled: true` is published (same NIP-33 `d` tag); clients drop the subject from the feed immediately. The author's cooldown lifts so they can rebroadcast right away. |
+| **Cancel** | The author can retract an active broadcast. A replacement event with `cancelled: true` is published (same NIP-33 `d` tag); clients drop the subject from the feed immediately. The author's cooldown lifts so they can rebroadcast right away. Newest-event-wins keeps the tombstone authoritative and prevents feed spam. |
 | **Feed** | Shows active (non-expired, non-cancelled) broadcasts only. Relay lookback is ≤ 72 hours. Refreshes every 60 seconds while Commons is open. |
 | **Squad broadcast roles** | All squad members can broadcast in v1. A `canBroadcastSquad` role gate for Squad Admins is planned for a future release. |
 

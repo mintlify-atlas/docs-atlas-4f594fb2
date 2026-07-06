@@ -1,7 +1,7 @@
 ---
 title: "Embedded EVM Wallet in Pacto: Architecture and Key Types"
 sidebarTitle: "Overview"
-description: "Pacto's embedded wallet derives EVM accounts from your Nostr BIP-39 seed. Learn about squad keys, advanced keys, the read-plane, and the Rust signing backend."
+description: "Pacto's embedded wallet derives EVM accounts from your Nostr BIP-39 seed. Learn about squad keys, advanced keys, the read-plane, and Rust signing."
 ---
 
 Pacto ships with a fully embedded EVM wallet that requires no separate setup or configuration. Every EVM account is derived from the same BIP-39 mnemonic that backs your Nostr identity, so a single recovery phrase gives you both your Nostr keypair and your on-chain accounts. Private keys never leave the Rust backend and are decrypted only for approved signing operations.
@@ -58,7 +58,7 @@ The last successful `get_wallet_summary` response is stored per account under th
 pacto_wallet_summary_cache_v1_<npub>
 ```
 
-The cached value includes a fingerprint of the watched-token list. On login, `loadAccountState` in `src/stores/persistence.ts` reads the cache via `hydrateWalletSummaryCacheFromDisk` (`src/lib/wallet/wallet-summary-cache.ts`) so the WalletBar shows data immediately while a background refresh runs. The key is cleared with all other npub-scoped storage on logout via `clearAccountState`.
+The cached value includes a fingerprint of the watched-token list. On login, `loadAccountState` in `src/stores/persistence.ts` reads the cache (via `src/lib/wallet/wallet-summary-cache.ts`) so the WalletBar shows data immediately while a background refresh runs. The key is cleared with all other npub-scoped storage on logout via `clearAccountState`.
 
 ## USD spot pricing
 

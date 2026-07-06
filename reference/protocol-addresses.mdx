@@ -1,5 +1,5 @@
 ---
-title: "Pacto Protocol Contract Addresses"
+title: "Pacto Protocol Contract Address Book and Configuration"
 sidebarTitle: "Protocol Addresses"
 description: "Deployed addresses for pacto-gov, pacto-squad-sponsor, and Safe factory contracts across supported networks, tracked in pacto-protocol-addresses.json."
 ---
@@ -17,7 +17,7 @@ Pacto's on-chain contracts are tracked in a single JSON file — `src/lib/evm/pa
 
 The Rust module exposes three address-resolution helpers used by all deploy and read commands:
 
-```typescript
+```rust
 pacto_gov_deploy_addresses(net_key)
 squad_sponsor_deploy_addresses(net_key)
 safe_factory_addresses(net_key, chain_id)

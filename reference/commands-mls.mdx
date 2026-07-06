@@ -1,7 +1,7 @@
 ---
 title: "MLS Group Commands: Squads, Invites, and Membership"
 sidebarTitle: "MLS Commands"
-description: "Reference for Pacto Tauri commands managing MLS group creation, invites, membership, sync, and eviction for Squads and Channels."
+description: "Reference for Pacto Tauri commands managing MLS group creation, invite delivery and acceptance, membership changes, sync, and eviction for Squads."
 ---
 
 Pacto uses the **MDK MLS engine** (`mdk_core` / `mdk_sqlite_storage`) for all encrypted group communication. Each group is identified by a hex `group_id` (the `h` tag on Kind 444 wire events). The commands on this page cover the full lifecycle of an MLS group: creation, invite delivery and acceptance, membership management, sync, and voluntary or forced departure. Because the MDK engine is not `Send`, all engine calls run inside `tokio::task::spawn_blocking` — from the frontend's perspective these are ordinary async `invoke` calls.

@@ -81,20 +81,6 @@ There are no static price fallbacks. If the Chainlink `eth_call` fails (e.g. RPC
 
 ---
 
-### `wallet_chain_config`
-
-Return the supported chain configuration including chain IDs, native asset symbols, USDC/USDT contract addresses, decimals, and default RPC URLs. Configuration is compiled from `wallet-assets.json` at build time and augmented with RPC URLs at runtime from environment variables.
-
-**Parameters:** none
-
-**Returns:** `object[]` — array of chain config objects.
-
-```typescript
-const chains = await invoke('wallet_chain_config');
-```
-
----
-
 ## Transaction commands
 
 ### `wallet_build_and_send_transaction`
@@ -171,7 +157,8 @@ Execute an opaque contract call using the **advanced-purpose signer** only. Expo
 |-----------|------|-------------|
 | `network` | `string` | Network key |
 | `to` | `string` | Target contract address (`0x…`) |
-| `calldata` | `string` | Hex-encoded calldata |
+| `valueWei` | `string` | Native value in wei to attach, e.g. `"0"` for pure calldata sends |
+| `dataHex` | `string` | Hex-encoded calldata (ABI-encoded function call) |
 | `waitForConfirmation` | `boolean \| null` | Default `false` |
 
 **Returns:** `WalletSendResult`
@@ -188,9 +175,11 @@ Execute a contract call from a **squad-purpose signer** against an explicitly al
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
+| `parentId` | `string` | Squad parent ID used to look up the contract allowlist |
 | `network` | `string` | Network key |
 | `to` | `string` | Allowlisted target contract address (`0x…`) |
-| `calldata` | `string` | Hex-encoded calldata |
+| `valueWei` | `string` | Native value in wei to attach, e.g. `"0"` for pure calldata sends |
+| `dataHex` | `string` | Hex-encoded calldata (ABI-encoded function call) |
 | `waitForConfirmation` | `boolean \| null` | Default `false` |
 
 **Returns:** `WalletSendResult`

@@ -1,7 +1,7 @@
 ---
-title: "Build Prerequisites Overview for Pacto"
+title: "Pacto Build Prerequisites: Rust, Node.js 20, and pnpm"
 sidebarTitle: "Overview"
-description: "What you need to build and run Pacto from source: Rust, Node.js 20, pnpm, and platform-specific system libraries."
+description: "Everything required to build and run Pacto from source: a Rust toolchain, Node.js 20, pnpm, and platform-specific native system libraries."
 ---
 
 Pacto is a Tauri v2 desktop app built on a SvelteKit/Svelte frontend backed by a Rust backend. Building it from source requires a Rust toolchain, a recent Node.js runtime, pnpm as the package manager, and a small set of platform-specific system libraries that Tauri and native Rust crates depend on. The guides below walk you through every step for your operating system.
@@ -39,8 +39,14 @@ Copy the example environment file and fill in any optional keys before running t
 
 ```bash
 cp .env.example .env
-# Optional: add your Alchemy RPC key
-# ALCHEMY_RPC_KEY=<your_key>
+```
+
+The `.env.example` file contains three optional variables (all commented out by default):
+
+```bash
+# ALCHEMY_RPC_KEY=
+# POCKET_RPC_KEY=
+# VITE_WALLET_RPC_DOCS_URL=
 ```
 
 The app works without any keys set, but providing an `ALCHEMY_RPC_KEY` improves RPC reliability for EVM operations.

@@ -1,7 +1,7 @@
 ---
 title: "Pacto System Architecture: Tauri, Rust, and Svelte"
 sidebarTitle: "Overview"
-description: "How Pacto's Tauri v2 layers connect: SvelteKit frontend, Rust backend, Nostr relay network, and EVM/Aztec blockchain RPCs."
+description: "How Pacto's Tauri v2 layers connect: SvelteKit frontend, Rust backend, Nostr relay network, and EVM/Aztec blockchain RPCs for messaging and governance."
 ---
 
 Pacto is a **Tauri v2 desktop application** that combines a **SvelteKit/Svelte** static SPA frontend with a **Rust** backend crate. The two halves communicate through Tauri's typed invoke/event bridge. The Rust backend owns all cryptographic operations — Nostr key handling, MLS group state, EVM signing — while the frontend manages UI rendering, Svelte stores, and read-plane EVM queries via viem. Outbound traffic flows to two distinct external networks: Nostr relays for messaging and EVM/Aztec RPCs for on-chain governance.

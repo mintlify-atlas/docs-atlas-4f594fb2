@@ -1,5 +1,5 @@
 ---
-title: "Chain Configuration and RPC Architecture in Pacto"
+title: "Network Chain Configuration and RPC Architecture in Pacto"
 sidebarTitle: "Chain Config"
 description: "How Pacto resolves RPC URLs, configures supported networks, separates viem read-plane from Rust signing, and handles USD spot pricing via Chainlink."
 ---
@@ -51,7 +51,7 @@ The Rust layer maps network keys to numeric chain IDs (not stored in the JSON) a
 
 A single `ALCHEMY_RPC_KEY` environment variable builds per-chain URLs automatically:
 
-```
+```text
 https://{host}.g.alchemy.com/v2/{ALCHEMY_RPC_KEY}
 ```
 

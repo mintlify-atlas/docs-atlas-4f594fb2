@@ -1,7 +1,7 @@
 ---
 title: "Commons Broadcast Wire Format (pacto.commons.broadcast.v1)"
 sidebarTitle: "Commons Schema"
-description: "JSON schema for Pacto Commons public broadcasts: Kind 30078 NIP-33 events with the pacto.commons.broadcast.v1 content schema."
+description: "Nostr Kind 30078 wire format for Pacto Commons public broadcasts, using the pacto.commons.broadcast.v1 JSON schema on trusted relays."
 ---
 
 Commons broadcasts are public Nostr Kind 30078 events published to trusted relays — not MLS, not Gift Wrap. They carry time-bounded discovery signals from individual users and from public squads, and are visible to anyone subscribed to those relays. The `content` field holds a JSON object conforming to the `pacto.commons.broadcast.v1` schema. Because Kind 30078 is a NIP-33 parameterized replaceable event, the `d` tag value identifies this as a Commons broadcast and distinguishes it from other Kind 30078 uses (such as dashboard polls).

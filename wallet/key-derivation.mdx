@@ -1,7 +1,7 @@
 ---
-title: "BIP-44 EVM Key Derivation from Nostr Seed (v1)"
+title: "BIP-44 EVM Key Derivation from Nostr Seed in Pacto"
 sidebarTitle: "Key Derivation"
-description: "How Pacto derives EVM addresses from the same BIP-39 mnemonic as Nostr keys using BIP-44 path m/44'/60'/0'/0/{i}."
+description: "How Pacto derives EVM addresses from a BIP-39 mnemonic using BIP-44 path m/44'/60'/0'/0/{i}, address hash rules, and the legacy SHA-256 history."
 ---
 
 Pacto uses a single BIP-39 mnemonic as the root of trust for everything: your Nostr keypair and all of your HD EVM accounts come from the same phrase. There is no separate "wallet seed" to manage. Backing up your recovery phrase is sufficient to restore both your Nostr identity and every HD-derived EVM account.
@@ -28,7 +28,7 @@ The derivation entry point in the Tauri codebase is `derive_eth_bip44_v1_from_mn
 
 For any 32-byte secp256k1 private key, the Ethereum address is computed as:
 
-```
+```text
 address = last 20 bytes of keccak256(x || y)
 ```
 
@@ -67,7 +67,7 @@ Two retired approaches existed in earlier builds:
 
 Early versions derived the EVM secret as:
 
-```
+```text
 evm_secret = SHA256(nostr_secret || "pacto-evm-derivation-v1")
 ```
 
